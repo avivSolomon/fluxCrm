@@ -106,7 +106,7 @@ test('a new invoice is saved with 18% VAT preselected', async ({ page }) => {
 
   // the tax field has a value without any taxes set up, so the form can be saved
   await expect(page.locator('.ant-select-selection-item[title="VAT 18%"]')).toBeVisible();
-  await page.getByRole('button', { name: /Save/i }).click();
+  await page.locator('form button[type="submit"]').click(); // the page header has a second Save button
   await expect(page).toHaveURL(/\/invoice\/read\//, { timeout: 15_000 });
   await expect(page.getByText(/354/).first()).toBeVisible({ timeout: 15_000 });
   expect(page.errors).toEqual([]);
