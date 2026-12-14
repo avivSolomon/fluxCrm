@@ -56,10 +56,6 @@ export default function Payment() {
       title: translate('year'),
       dataIndex: ['invoice', 'year'],
     },
-    {
-      title: translate('Payment Mode'),
-      dataIndex: ['paymentMode', 'name'],
-    },
   ];
 
   const entity = 'payment';

@@ -220,6 +220,11 @@ const he_il = {
   after: 'אחרי',
   error_404: 'שגיאה 404',
   sorry_the_page_you_requested_does_not_exist: 'מצטערים, העמוד שביקשת אינו קיים',
+  vat: 'מע"מ',
+  tax_exempt: 'פטור ממע"מ',
+  tax_rate: 'שיעור מס',
+  item_name: 'שם פריט',
+  item_name_cannot_be_empty: 'שם הפריט לא יכול להיות ריק',
 };
 
 export default he_il;

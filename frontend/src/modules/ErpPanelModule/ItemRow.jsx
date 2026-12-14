@@ -4,8 +4,10 @@ import { Form, Input, InputNumber, Row, Col } from 'antd';
 import { DeleteOutlined } from '@ant-design/icons';
 import { useMoney, useDate } from '@/settings';
 import calculate from '@/utils/calculate';
+import useLanguage from '@/locale/useLanguage';
 
 export default function ItemRow({ field, remove, current = null }) {
+  const translate = useLanguage();
   const [totalState, setTotal] = useState(undefined);
   const [price, setPrice] = useState(0);
   const [quantity, setQuantity] = useState(0);
@@ -56,32 +58,40 @@ export default function ItemRow({ field, remove, current = null }) {
       <Col className="gutter-row" span={5}>
         <Form.Item
           name={[field.name, 'itemName']}
+          messageVariables={{ label: translate('Item Name') }}
           rules={[
             {
               required: true,
-              message: 'Missing itemName name',
             },
             {
               pattern: /^(?!\s*$)[\s\S]+$/, // Regular expression to allow spaces, alphanumeric, and special characters, but not just spaces
-              message: 'Item Name must contain alphanumeric or special characters',
+              message: translate('Item name cannot be empty'),
             },
           ]}
         >
-          <Input placeholder="Item Name" />
+          <Input placeholder={translate('Item Name')} />
         </Form.Item>
       </Col>
       <Col className="gutter-row" span={7}>
         <Form.Item name={[field.name, 'description']}>
-          <Input placeholder="description Name" />
+          <Input placeholder={translate('Description')} />
         </Form.Item>
       </Col>
       <Col className="gutter-row" span={3}>
-        <Form.Item name={[field.name, 'quantity']} rules={[{ required: true }]}>
+        <Form.Item
+          name={[field.name, 'quantity']}
+          messageVariables={{ label: translate('Quantity') }}
+          rules={[{ required: true }]}
+        >
           <InputNumber style={{ width: '100%' }} min={0} onChange={updateQt} />
         </Form.Item>
       </Col>
       <Col className="gutter-row" span={4}>
-        <Form.Item name={[field.name, 'price']} rules={[{ required: true }]}>
+        <Form.Item
+          name={[field.name, 'price']}
+          messageVariables={{ label: translate('Price') }}
+          rules={[{ required: true }]}
+        >
           <InputNumber
             className="moneyInput"
             onChange={updatePrice}

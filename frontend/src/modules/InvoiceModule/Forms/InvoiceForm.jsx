@@ -17,7 +17,15 @@ import useLanguage from '@/locale/useLanguage';
 
 import calculate from '@/utils/calculate';
 import { useSelector } from 'react-redux';
-import SelectAsync from '@/components/SelectAsync';
+
+// Taxes are a fixed list: the taxes module (and its /taxes page) was removed,
+// so the select must not depend on a server list that no longer exists.
+// Israeli VAT is 18% (since 1 January 2025).
+const DEFAULT_TAX_RATE = 18;
+const TAX_RATES = [
+  { value: DEFAULT_TAX_RATE, labelKey: 'VAT' },
+  { value: 0, labelKey: 'Tax Exempt' },
+];
 
 export default function InvoiceForm({ subTotal = 0, current = null }) {
   const { last_invoice_number } = useSelector(selectFinanceSettings);
@@ -34,7 +42,7 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
   const { dateFormat } = useDate();
   const { last_invoice_number } = useSelector(selectFinanceSettings);
   const [total, setTotal] = useState(0);
-  const [taxRate, setTaxRate] = useState(0);
+  const [taxRate, setTaxRate] = useState(DEFAULT_TAX_RATE / 100);
   const [taxTotal, setTaxTotal] = useState(0);
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
   const [lastNumber, setLastNumber] = useState(() => last_invoice_number + 1);
@@ -56,6 +64,16 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
     setTaxTotal(Number.parseFloat(calculate.multiply(subTotal, taxRate)));
     setTotal(Number.parseFloat(currentTotal));
   }, [subTotal, taxRate]);
+
+  const taxOptions = TAX_RATES.map(({ value, labelKey }) => ({
+    value,
+    label: `${translate(labelKey)} ${value}%`,
+  }));
+  // Keep a rate saved on an older invoice selectable when editing it.
+  const currentRate = current?.taxRate;
+  if (currentRate !== undefined && !TAX_RATES.some((rate) => rate.value === currentRate)) {
+    taxOptions.push({ value: currentRate, label: `${currentRate}%` });
+  }
 
   const addField = useRef(false);
 
@@ -240,6 +258,8 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
           <Col className="gutter-row" span={4} offset={15}>
             <Form.Item
               name="taxRate"
+              initialValue={DEFAULT_TAX_RATE}
+              messageVariables={{ label: translate('Tax Rate') }}
               rules={[
                 {
                   required: true,
@@ -247,15 +267,9 @@ function LoadInvoiceForm({ subTotal = 0, current = null }) {
               ]}
             >
               <Select
-                value={taxRate}
                 onChange={handelTaxChange}
-                entity={'taxes'}
-                outputValue={'taxValue'}
-                displayLabels={['taxName']}
-                withRedirect={true}
-                urlToRedirect="/taxes"
-                redirectLabel={translate('Add New Tax')}
                 placeholder={translate('Select Tax Value')}
+                options={taxOptions}
               />
             </Form.Item>
           </Col>

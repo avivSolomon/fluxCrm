@@ -450,6 +450,11 @@ const lang = {
   offers: 'Offers',
   proforma_invoices: 'quote',
   search: 'search',
+  vat: 'VAT',
+  tax_exempt: 'Tax Exempt',
+  tax_rate: 'Tax Rate',
+  item_name: 'Item Name',
+  item_name_cannot_be_empty: 'Item name cannot be empty',
 };
 
 export default lang;
