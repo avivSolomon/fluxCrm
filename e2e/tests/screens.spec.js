@@ -97,7 +97,8 @@ test('a new invoice is saved with 18% VAT preselected', async ({ page }) => {
 
   await uiLogin(page);
   await page.goto('/invoice/create');
-  await page.locator('#client').fill(clientName);
+  // the client search component does not pass the field id on, so find it by its label
+  await page.locator('.ant-form-item').filter({ has: page.locator('label[for="client"]') }).locator('input').fill(clientName);
   await page.locator('.ant-select-item-option').filter({ hasText: clientName }).click();
   await page.locator('#items_0_itemName').fill('Consulting');
   await page.locator('#items_0_quantity').fill('3');
