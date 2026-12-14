@@ -2,7 +2,6 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { Form, Input, InputNumber } from 'antd';
 import { DatePicker } from 'antd';
-import SelectAsync from '@/components/SelectAsync';
 import { useMoney, useDate } from '@/settings';
 
 import useLanguage from '@/locale/useLanguage';
@@ -50,23 +49,6 @@ export default function PaymentForm({ maxAmount = null, isUpdateForm = false }) 
           addonAfter={money.currency_position === 'after' ? money.currency_symbol : undefined}
           addonBefore={money.currency_position === 'before' ? money.currency_symbol : undefined}
         />
-      </Form.Item>
-      <Form.Item
-        label={translate('payment Mode')}
-        name="paymentMode"
-        rules={[
-          {
-            required: true,
-          },
-        ]}
-      >
-        <SelectAsync
-          entity={'paymentMode'}
-          displayLabels={['name']}
-          withRedirect={true}
-          urlToRedirect="/payment/mode"
-          redirectLabel="Add Payment Mode"
-        ></SelectAsync>
       </Form.Item>
       <Form.Item label={translate('Reference')} name="ref">
         <Input />

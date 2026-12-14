@@ -86,3 +86,34 @@ test('analytics shows the comparison with the previous period', async ({ page })
   await expect(page.getByTestId('change')).toBeVisible(); // percent, or 'no earlier data'
   expect(page.errors).toEqual([]);
 });
+
+test('a new invoice is saved with 18% VAT preselected', async ({ page }) => {
+  // a customer of our own, so the client search finds exactly one name
+  const ctx = await request.newContext();
+  const login = await (await ctx.post(`${API}/login`, { data: { email: 'admin@admin.com', password: 'admin123' } })).json();
+  const headers = { Authorization: `Bearer ${login.result.token}` };
+  const clientName = `E2E Invoice Client ${Date.now()}`;
+  const client = await (await ctx.post(`${API}/client/create`, { headers, data: { name: clientName } })).json();
+
+  await uiLogin(page);
+  await page.goto('/invoice/create');
+  // the client search component does not pass the field id on, so find it by its label
+  await page.locator('.ant-form-item').filter({ has: page.locator('label[for="client"]') }).locator('input').fill(clientName);
+  await page.locator('.ant-select-item-option').filter({ hasText: clientName }).click();
+  await page.locator('#items_0_itemName').fill('Consulting');
+  await page.locator('#items_0_quantity').fill('3');
+  await page.locator('#items_0_price').fill('100');
+
+  // the tax field has a value without any taxes set up, so the form can be saved
+  await expect(page.locator('.ant-select-selection-item[title="VAT 18%"]')).toBeVisible();
+  await page.locator('form button[type="submit"]').click(); // the page header has a second Save button
+  await expect(page).toHaveURL(/\/invoice\/read\//, { timeout: 15_000 });
+  await expect(page.getByText(/354/).first()).toBeVisible({ timeout: 15_000 });
+  expect(page.errors).toEqual([]);
+
+  // clean up through the API, so the demo data stays as it was
+  const invoiceId = page.url().split('/').pop();
+  await ctx.delete(`${API}/invoice/delete/${invoiceId}`, { headers });
+  await ctx.delete(`${API}/client/delete/${client.result._id}`, { headers });
+  await ctx.dispose();
+});
